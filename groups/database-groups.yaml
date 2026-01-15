@@ -1,0 +1,118 @@
+# Database Groups
+# Organize databases into logical groups for easier management.
+# Groups can be referenced in upgrade plans instead of listing individual databases.
+
+apiVersion: gitops.db/v1
+kind: DatabaseGroups
+
+groups:
+  # ============================================
+  # Team-based groups
+  # ============================================
+
+  - name: team-alpha
+    description: "Team Alpha's databases"
+    channel: "#team-alpha-alerts"
+    mentions: "@alpha-lead @alpha-oncall"
+    databases:
+      - alpha-api-test
+      - alpha-api-staging
+      - alpha-api-prod
+      - alpha-cache-test
+      - alpha-cache-staging
+      - alpha-cache-prod
+
+  - name: team-beta
+    description: "Team Beta's databases"
+    channel: "#team-beta-alerts"
+    mentions: "@beta-lead"
+    databases:
+      - beta-orders-test
+      - beta-orders-staging
+      - beta-orders-prod
+
+  - name: team-gamma
+    description: "Team Gamma's databases"
+    channel: "#team-gamma-alerts"
+    mentions: "@gamma-lead @gamma-dba"
+    databases:
+      - gamma-analytics-test
+      - gamma-analytics-staging
+      - gamma-analytics-prod
+      - gamma-reporting-test
+      - gamma-reporting-staging
+      - gamma-reporting-prod
+
+  # ============================================
+  # Wave-based groups (for batch upgrades)
+  # ============================================
+
+  - name: wave-1
+    description: "First wave - internal and low-risk databases"
+    databases:
+      - internal-tools-test
+      - internal-tools-staging
+      - internal-tools-prod
+      - dev-sandbox-*           # Wildcard: matches all dev-sandbox databases
+
+  - name: wave-2
+    description: "Second wave - non-critical services"
+    databases:
+      - logging-test
+      - logging-staging
+      - logging-prod
+      - metrics-test
+      - metrics-staging
+      - metrics-prod
+
+  - name: wave-3
+    description: "Third wave - standard services"
+    databases:
+      - alpha-*
+      - beta-*
+
+  - name: wave-4
+    description: "Fourth wave - critical services"
+    databases:
+      - gamma-*
+      - payment-*
+
+  - name: wave-5
+    description: "Fifth wave - core infrastructure (upgraded last)"
+    databases:
+      - auth-*
+      - core-*
+
+  # ============================================
+  # Environment-based groups
+  # ============================================
+
+  - name: all-test
+    description: "All test environment databases"
+    selector:
+      environment: test
+
+  - name: all-staging
+    description: "All staging environment databases"
+    selector:
+      environment: staging
+
+  - name: all-prod
+    description: "All production environment databases"
+    selector:
+      environment: prod
+
+  # ============================================
+  # Special groups
+  # ============================================
+
+  - name: high-availability
+    description: "Databases with HA requirements - need extra care"
+    databases:
+      - auth-prod
+      - payment-prod
+      - core-prod
+    extra_notifications:
+      - template: reminder_14d
+        timing: days_before_force
+        days: 21                # Extra reminder at 21 days for HA databases

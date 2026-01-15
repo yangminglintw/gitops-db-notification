@@ -1,0 +1,125 @@
+# Notification Templates
+# Define reusable message templates with variable placeholders.
+# Variables are enclosed in {{ }} and replaced at send time.
+#
+# Available variables:
+#   {{ database }}      - Database name
+#   {{ env }}           - Environment (test/staging/prod)
+#   {{ mentions }}      - User mentions (e.g., @alice @bob)
+#   {{ channel }}       - Notification channel
+#   {{ from_version }}  - Current database version
+#   {{ to_version }}    - Target upgrade version
+#   {{ force_date }}    - Forced upgrade deadline
+#   {{ self_deploy_deadline }} - Self-deploy deadline
+#   {{ maintenance_window }}   - Maintenance window time
+#   {{ days_remaining }}       - Days until forced upgrade
+#   {{ doc_url }}       - Documentation URL
+
+apiVersion: gitops.db/v1
+kind: NotificationTemplates
+
+templates:
+  # Initial announcement when upgrade campaign starts
+  announcement:
+    title: "Database Upgrade Announcement"
+    body: |
+      {{ mentions }}
+
+      Your *{{ env }}* database requires a version upgrade:
+
+      *Database:* {{ database }}
+      *Version:* {{ from_version }} -> {{ to_version }}
+
+      *Timeline*
+      - Self-deploy deadline: {{ self_deploy_deadline }}
+      - Forced upgrade date: {{ force_date }}
+
+      Please schedule your upgrade before the deadline.
+      Documentation: {{ doc_url }}
+
+  # Reminder 14 days before forced upgrade
+  reminder_14d:
+    title: "Upgrade Reminder - 14 Days"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+      Forced upgrade: {{ force_date }}
+      Remaining: *14 days*
+
+      Please complete your upgrade soon to avoid automatic upgrade during the maintenance window.
+
+  # Reminder 7 days before forced upgrade
+  reminder_7d:
+    title: "Upgrade Reminder - 7 Days"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+      Forced upgrade: {{ force_date }}
+      Remaining: *7 days*
+
+      We recommend upgrading during low-traffic hours.
+
+  # Final reminder 1 day before forced upgrade
+  reminder_1d:
+    title: "Final Notice - Upgrade Tomorrow"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+
+      Your database will be automatically upgraded *tomorrow* during the maintenance window: {{ maintenance_window }}
+
+      Expected downtime: 10-15 minutes
+
+      Contact the platform team if you need to reschedule.
+
+  # Notification when forced upgrade begins
+  force_upgrade_started:
+    title: "Forced Upgrade Started"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+
+      Automatic upgrade is now in progress...
+      Expected completion: 10-15 minutes
+
+      The database will be temporarily unavailable.
+
+  # Notification when upgrade completes successfully
+  upgrade_completed:
+    title: "Upgrade Completed"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+      New version: {{ to_version }}
+
+      The database is now available.
+
+  # Notification when upgrade fails
+  upgrade_failed:
+    title: "Upgrade Failed"
+    body: |
+      {{ mentions }}
+
+      *{{ database }}* ({{ env }})
+
+      The upgrade encountered an error. The platform team has been notified.
+
+      Please check your application connectivity.
+
+  # Optional: Acknowledge self-upgrade completion
+  self_upgrade_completed:
+    title: "Self-Upgrade Completed"
+    body: |
+      {{ mentions }}
+
+      Thank you for completing the upgrade ahead of schedule!
+
+      *{{ database }}* ({{ env }})
+      New version: {{ to_version }}
+
+      Completed {{ days_early }} days before the deadline.

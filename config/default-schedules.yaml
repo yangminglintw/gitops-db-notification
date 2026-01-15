@@ -1,0 +1,80 @@
+# Default Notification Schedules
+# Defines the standard notification timeline for each environment.
+# These defaults can be overridden in individual upgrade plans.
+
+apiVersion: gitops.db/v1
+kind: DefaultSchedules
+
+# Environment-specific configurations
+environments:
+  # Test environment - shortest timeline
+  test:
+    self_deploy_days: 30              # 30 days for self-deployment
+    notifications:
+      - template: announcement
+        timing: on_announcement       # Day 0
+      - template: reminder_7d
+        timing: days_before_force
+        days: 7                       # Day 23
+      - template: reminder_1d
+        timing: days_before_force
+        days: 1                       # Day 29
+      - template: force_upgrade_started
+        timing: on_force_upgrade
+      - template: upgrade_completed
+        timing: on_completion
+
+  # Staging environment - medium timeline
+  staging:
+    self_deploy_days: 60              # 60 days for self-deployment
+    notifications:
+      - template: announcement
+        timing: on_announcement       # Day 0
+      - template: reminder_14d
+        timing: days_before_force
+        days: 14                      # Day 46
+      - template: reminder_7d
+        timing: days_before_force
+        days: 7                       # Day 53
+      - template: reminder_1d
+        timing: days_before_force
+        days: 1                       # Day 59
+      - template: force_upgrade_started
+        timing: on_force_upgrade
+      - template: upgrade_completed
+        timing: on_completion
+
+  # Production environment - longest timeline with most reminders
+  prod:
+    self_deploy_days: 90              # 90 days for self-deployment
+    notifications:
+      - template: announcement
+        timing: on_announcement       # Day 0
+      - template: reminder_14d
+        timing: days_before_force
+        days: 14                      # Day 76
+      - template: reminder_7d
+        timing: days_before_force
+        days: 7                       # Day 83
+      - template: reminder_1d
+        timing: days_before_force
+        days: 1                       # Day 89
+      - template: force_upgrade_started
+        timing: on_force_upgrade
+      - template: upgrade_completed
+        timing: on_completion
+
+# Optional: Global settings
+global:
+  # Default maintenance window if not specified per-database
+  default_maintenance_window: "sun:03:00-sun:05:00"
+
+  # Timezone for all scheduled notifications
+  timezone: "UTC"
+
+  # Enable/disable notification types globally
+  enable_self_upgrade_acknowledgment: true
+
+  # Quiet hours - no notifications during these times
+  # quiet_hours:
+  #   - "00:00-06:00"  # UTC

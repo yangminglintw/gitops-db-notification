@@ -1,0 +1,131 @@
+# Example Upgrade Plan
+# PostgreSQL 14.x to 15.4 upgrade campaign
+#
+# This example demonstrates a complete upgrade plan with:
+# - 5 waves of upgrades (staggered by 7 days each)
+# - Multiple teams and databases
+# - Custom notification overrides
+
+apiVersion: gitops.db/v1
+kind: UpgradePlan
+
+metadata:
+  name: postgres-15-upgrade-2025q1
+  description: "PostgreSQL 14.x to 15.4 major version upgrade"
+  labels:
+    engine: postgres
+    quarter: 2025-q1
+    priority: high
+
+spec:
+  # ============================================
+  # Version Information
+  # ============================================
+  version:
+    engine: postgres
+    from: "14.*"
+    to: "15.4"
+    doc_url: "https://wiki.example.com/db/postgres-15-upgrade"
+
+  # ============================================
+  # Timeline
+  # ============================================
+  announcement_date: "2025-01-15"
+  schedule: default               # Uses config/default-schedules.yaml
+
+  # ============================================
+  # Upgrade Waves
+  # ============================================
+  # Each wave starts offset_days after announcement_date.
+  # Environment deadlines are calculated as:
+  #   test:    announcement_date + offset_days + 30
+  #   staging: announcement_date + offset_days + 60
+  #   prod:    announcement_date + offset_days + 90
+
+  waves:
+    # Wave 1: Internal tools (low risk)
+    # test deadline:    2025-02-14
+    # staging deadline: 2025-03-16
+    # prod deadline:    2025-04-15
+    - name: wave-1
+      description: "Internal tools and dev databases"
+      groups:
+        - wave-1
+      offset_days: 0
+
+    # Wave 2: Non-critical services
+    # test deadline:    2025-02-21
+    # staging deadline: 2025-03-23
+    # prod deadline:    2025-04-22
+    - name: wave-2
+      description: "Logging, metrics, and monitoring"
+      groups:
+        - wave-2
+      offset_days: 7
+
+    # Wave 3: Team Alpha and Beta
+    # test deadline:    2025-02-28
+    # staging deadline: 2025-03-30
+    # prod deadline:    2025-04-29
+    - name: wave-3
+      description: "Standard application databases"
+      groups:
+        - team-alpha
+        - team-beta
+      offset_days: 14
+
+    # Wave 4: Team Gamma (analytics, critical)
+    # test deadline:    2025-03-07
+    # staging deadline: 2025-04-06
+    # prod deadline:    2025-05-06
+    - name: wave-4
+      description: "Analytics and critical services"
+      groups:
+        - team-gamma
+      offset_days: 21
+
+    # Wave 5: Core infrastructure (last)
+    # test deadline:    2025-03-14
+    # staging deadline: 2025-04-13
+    # prod deadline:    2025-05-13
+    - name: wave-5
+      description: "Core infrastructure - auth, payment, core services"
+      groups:
+        - wave-5
+        - high-availability
+      offset_days: 28
+
+  # ============================================
+  # Optional: Extra Channels
+  # ============================================
+  extra_channels:
+    - "#dba-team"                 # DBA team gets all notifications
+    - "#platform-upgrades"        # Platform team tracking channel
+
+  # ============================================
+  # Optional: Template Override
+  # ============================================
+  # Custom announcement message for this specific upgrade
+  template_overrides:
+    announcement: |
+      *PostgreSQL 15.4 Upgrade Notice*
+
+      {{ mentions }}
+
+      Your database *{{ database }}* ({{ env }}) requires an upgrade.
+
+      *What's New in PostgreSQL 15:*
+      - Improved MERGE command
+      - Enhanced JSON support
+      - Better compression
+      - Performance improvements
+
+      *Timeline*
+      - Self-deploy by: {{ self_deploy_deadline }}
+      - Forced upgrade: {{ force_date }}
+
+      *Action Required*
+      1. Review the upgrade guide: {{ doc_url }}
+      2. Test your application with PostgreSQL 15
+      3. Schedule your upgrade window
+      4. Contact #dba-team if you need assistance

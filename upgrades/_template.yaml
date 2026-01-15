@@ -1,0 +1,121 @@
+# Upgrade Plan Template
+# Copy this file and customize for your upgrade campaign.
+#
+# Usage:
+#   cp _template.yaml my-upgrade-2025q1.yaml
+#
+# Required fields are marked with [REQUIRED]
+# Optional fields are marked with [OPTIONAL]
+
+apiVersion: gitops.db/v1
+kind: UpgradePlan
+
+metadata:
+  # [REQUIRED] Unique name for this upgrade plan
+  name: ""
+
+  # [OPTIONAL] Human-readable description
+  description: ""
+
+  # [OPTIONAL] Labels for filtering and organization
+  labels:
+    # engine: postgres
+    # quarter: 2025-q1
+    # priority: normal
+
+spec:
+  # ============================================
+  # Version Information [REQUIRED]
+  # ============================================
+  version:
+    # Database engine type
+    engine: ""                    # postgres | mysql | mariadb
+
+    # Source version pattern (supports wildcards)
+    from: ""                      # e.g., "14.*" or "14.9"
+
+    # Target version
+    to: ""                        # e.g., "15.4"
+
+    # [OPTIONAL] Documentation URL
+    doc_url: ""                   # e.g., "https://wiki.example.com/upgrades/pg15"
+
+  # ============================================
+  # Timeline [REQUIRED]
+  # ============================================
+
+  # The date when upgrade campaign is announced
+  announcement_date: ""           # Format: YYYY-MM-DD
+
+  # [OPTIONAL] Use default schedules from config/default-schedules.yaml
+  # Set to "default" to use defaults, or "custom" to define your own
+  schedule: default
+
+  # [OPTIONAL] Custom schedule - only if schedule: custom
+  # custom_schedule:
+  #   test:
+  #     self_deploy_days: 30
+  #   staging:
+  #     self_deploy_days: 60
+  #   prod:
+  #     self_deploy_days: 90
+
+  # ============================================
+  # Target Databases [REQUIRED - choose one method]
+  # ============================================
+
+  # Method 1: Reference predefined groups
+  waves:
+    - name: wave-1
+      groups: []                  # e.g., [team-alpha, team-beta]
+      offset_days: 0              # Days after announcement_date
+
+    # - name: wave-2
+    #   groups: []
+    #   offset_days: 7
+
+    # - name: wave-3
+    #   groups: []
+    #   offset_days: 14
+
+  # Method 2: Inline database definitions (alternative to waves)
+  # databases:
+  #   - name: my-database-test
+  #     env: test
+  #     channel: "#my-team"
+  #     mentions: "@owner"
+  #   - name: my-database-staging
+  #     env: staging
+  #     channel: "#my-team"
+  #     mentions: "@owner"
+  #   - name: my-database-prod
+  #     env: prod
+  #     channel: "#my-team"
+  #     mentions: "@owner @oncall"
+
+  # Method 3: Selector-based matching (requires database labels)
+  # selector:
+  #   matchLabels:
+  #     engine: postgres
+  #     version_prefix: "14"
+
+  # ============================================
+  # Optional Overrides
+  # ============================================
+
+  # [OPTIONAL] Override notification templates for this upgrade
+  # template_overrides:
+  #   announcement: |
+  #     Custom announcement message...
+
+  # [OPTIONAL] Additional notification channels
+  # extra_channels:
+  #   - "#platform-upgrades"
+  #   - "#dba-team"
+
+  # [OPTIONAL] Pre-upgrade checks
+  # pre_checks:
+  #   - name: backup_exists
+  #     max_age: 24h
+  #   - name: low_connections
+  #     threshold: 50

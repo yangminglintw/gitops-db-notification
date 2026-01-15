@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/upgrade-plan.json",
+  "title": "Upgrade Plan",
+  "description": "Schema for database upgrade notification plans",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "gitops.db/v1",
+      "description": "API version"
+    },
+    "kind": {
+      "type": "string",
+      "const": "UpgradePlan",
+      "description": "Resource kind"
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$",
+          "minLength": 3,
+          "maxLength": 63,
+          "description": "Unique identifier for this upgrade plan"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Human-readable description"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Key-value labels for organization"
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "required": ["version", "announcement_date"],
+      "properties": {
+        "version": {
+          "type": "object",
+          "required": ["engine", "from", "to"],
+          "properties": {
+            "engine": {
+              "type": "string",
+              "enum": ["postgres", "mysql", "mariadb"],
+              "description": "Database engine type"
+            },
+            "from": {
+              "type": "string",
+              "description": "Source version pattern (e.g., '14.*')"
+            },
+            "to": {
+              "type": "string",
+              "description": "Target version (e.g., '15.4')"
+            },
+            "doc_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Documentation URL"
+            }
+          }
+        },
+        "announcement_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date when upgrade campaign is announced (YYYY-MM-DD)"
+        },
+        "schedule": {
+          "type": "string",
+          "enum": ["default", "custom"],
+          "default": "default",
+          "description": "Schedule type"
+        },
+        "custom_schedule": {
+          "type": "object",
+          "properties": {
+            "test": {
+              "$ref": "#/$defs/environmentSchedule"
+            },
+            "staging": {
+              "$ref": "#/$defs/environmentSchedule"
+            },
+            "prod": {
+              "$ref": "#/$defs/environmentSchedule"
+            }
+          }
+        },
+        "waves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wave"
+          },
+          "description": "Upgrade waves (staggered rollout)"
+        },
+        "databases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/database"
+          },
+          "description": "Direct database list (alternative to waves)"
+        },
+        "selector": {
+          "type": "object",
+          "properties": {
+            "matchLabels": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Label selector for matching databases"
+        },
+        "extra_channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional notification channels"
+        },
+        "template_overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Custom template overrides"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "environmentSchedule": {
+      "type": "object",
+      "required": ["self_deploy_days"],
+      "properties": {
+        "self_deploy_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "description": "Days allowed for self-deployment"
+        },
+        "notifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/notification"
+          }
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["template", "timing"],
+      "properties": {
+        "template": {
+          "type": "string",
+          "description": "Template name"
+        },
+        "timing": {
+          "type": "string",
+          "enum": ["on_announcement", "days_before_force", "on_force_upgrade", "on_completion"],
+          "description": "When to send notification"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Days before forced upgrade (for days_before_force timing)"
+        }
+      }
+    },
+    "wave": {
+      "type": "object",
+      "required": ["name", "groups", "offset_days"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Wave name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Wave description"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Group names to include in this wave"
+        },
+        "offset_days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Days after announcement_date to start this wave"
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": ["name", "env", "channel"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Database name"
+        },
+        "env": {
+          "type": "string",
+          "enum": ["test", "staging", "prod"],
+          "description": "Environment"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Notification channel"
+        },
+        "mentions": {
+          "type": "string",
+          "description": "User mentions"
+        }
+      }
+    }
+  }
+}
